@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>// PIXEL WEAVER v1.0</title>
+
+    <!-- CSS (Cyber Hacker Style) -->
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+    <!-- ============================================================
+         TERMINAL HEADER
+         ============================================================ -->
+    <header class="terminal-header">
+        <div class="header-left">
+            <span class="prompt">root@steganox:~$</span>
+            <span class="blinking-cursor">_</span>
+        </div>
+        <div class="header-right">
+            <span class="status-led online"></span>
+            <span class="status-text">// SECURE CHANNEL</span>
+        </div>
+    </header>
+
+    <!-- ============================================================
+         MAIN APP CONTAINER
+         ============================================================ -->
+    <main class="app-container">
+
+        <!-- TITLE / ASCII BANNER -->
+        <div class="banner">
+            <pre>
+╔═══════════════════════════════════════╗
+║   &gt;_ PIXEL WEAVER  v1.0              ║
+║   // LSB Steganography · Offline     ║
+╚═══════════════════════════════════════╝
+            </pre>
+        </div>
+
+        <!-- ============================================================
+             DUAL FILE UPLOAD SECTION
+             ============================================================ -->
+        <div class="upload-grid">
+
+            <!-- 1. COVER IMAGE -->
+            <div class="upload-card">
+                <div class="upload-label">
+                    <span class="prompt">&gt;</span> COVER IMAGE
+                    <span class="badge">PNG / JPG</span>
+                </div>
+                <div class="drop-zone" id="imageDropZone">
+                    <div class="drop-content">
+                        <svg class="drop-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                        </svg>
+                        <p class="drop-text">
+                            <span class="highlight">[ DROP IMAGE ]</span><br />
+                            <span class="muted">— or click to browse —</span>
+                        </p>
+                        <input type="file" id="imageInput" class="file-input" name="coverImage" aria-label="Select a cover image file" accept="image/png,image/jpeg,image/webp" />
+                    </div>
+                    <div class="file-info" id="imageFileInfo">
+                        <span class="file-name" id="imageFileName">no_image</span>
+                        <span class="file-size" id="imageFileSize">0 B</span>
+                    </div>
+                </div>
+                <!-- Image Preview -->
+                <div class="preview-container" id="previewContainer">
+                    <canvas id="previewCanvas" class="preview-canvas"></canvas>
+                    <div class="preview-dimensions" id="previewDimensions">0 × 0</div>
+                </div>
+            </div>
+
+            <!-- 2. SECRET FILE -->
+            <div class="upload-card">
+                <div class="upload-label">
+                    <span class="prompt">&gt;</span> SECRET FILE
+                    <span class="badge">ANY FILE</span>
+                </div>
+                <div class="drop-zone" id="secretDropZone">
+                    <div class="drop-content">
+                        <svg class="drop-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 2 H6 a2 2 0 0 0 -2 2 v16 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2 -2 V9 z" />
+                            <polyline points="13 2 13 9 20 9" />
+                        </svg>
+                        <p class="drop-text">
+                            <span class="highlight">[ DROP SECRET ]</span><br />
+                            <span class="muted">— or click to browse —</span>
+                        </p>
+                        <input type="file" id="secretInput" class="file-input" name="secretFile" aria-label="Select a secret file to hide" />
+                    </div>
+                    <div class="file-info" id="secretFileInfo">
+                        <span class="file-name" id="secretFileName">no_secret</span>
+                        <span class="file-size" id="secretFileSize">0 B</span>
+                    </div>
+                </div>
+                <!-- Secret file hash preview -->
+                <div class="secret-preview" id="secretPreview">
+                    <span class="secret-label">// payload hash:</span>
+                    <span class="secret-hash" id="secretHash">—</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ============================================================
+             PASSWORD FIELD (Encryption layer)
+             ============================================================ -->
+        <div class="input-group">
+            <label for="passwordInput" class="input-label">
+                <span class="prompt">&gt;</span> ENCRYPTION PASSPHRASE
+                <span class="badge optional">(optional)</span>
+            </label>
+            <div class="password-wrapper">
+                <input type="password" id="passwordInput" class="cyber-input" name="password" aria-label="Enter encryption passphrase" placeholder="• • • • • • • •" />
+                <button id="togglePass" class="toggle-btn" type="button">[SHOW]</button>
+            </div>
+            <div class="password-strength" id="passStrength">// encryption: disabled</div>
+        </div>
+
+        <!-- ============================================================
+             CAPACITY INDICATOR
+             ============================================================ -->
+        <div class="capacity-bar" id="capacityBar">
+            <span class="capacity-label">// payload capacity</span>
+            <div class="capacity-track">
+                <div class="capacity-fill" id="capacityFill"></div>
+            </div>
+            <span class="capacity-text" id="capacityText">0 / 0 bytes</span>
+        </div>
+
+        <!-- ============================================================
+             ACTION BUTTONS
+             ============================================================ -->
+        <div class="action-group">
+            <button id="embedBtn" class="cyber-btn embed-btn" disabled>
+                <span class="btn-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15 v4 a2 2 0 0 1 -2 2 H5 a2 2 0 0 1 -2 -2 v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                </span>
+                [ EMBED &amp; EXPORT PNG ]
+            </button>
+            <button id="extractBtn" class="cyber-btn extract-btn" disabled>
+                <span class="btn-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15 v4 a2 2 0 0 1 -2 2 H5 a2 2 0 0 1 -2 -2 v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                </span>
+                [ EXTRACT &amp; DECRYPT ]
+            </button>
+        </div>
+
+        <!-- ============================================================
+             STATUS / TERMINAL LOG
+             ============================================================ -->
+        <div class="status-terminal" id="statusTerminal">
+            <div class="terminal-line" id="statusOutput">
+                <span class="prompt">root@steganox:~$</span>
+                <span class="cmd">./weaver --status</span>
+                <span class="response">// waiting for payload ...</span>
+            </div>
+        </div>
+
+        <!-- ============================================================
+             PROGRESS BAR (No inline width – controlled by JS)
+             ============================================================ -->
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+            <span class="progress-text" id="progressText">0%</span>
+        </div>
+
+    </main>
+
+    <!-- ============================================================
+         CUSTOM MODAL (Alerts / Errors)
+         ============================================================ -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--neon-red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86 L1.82 18 a2 2 0 0 0 1.71 3 h16.94 a2 2 0 0 0 1.71 -3 L13.71 3.86 a2 2 0 0 0 -3.42 0 z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                </span>
+                <span class="modal-title" id="modalTitle">[ SYSTEM ALERT ]</span>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <p id="modalMessage">An error occurred.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="modalCloseBtn" class="cyber-btn modal-btn">[ ACKNOWLEDGE ]</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         JAVASCRIPT MODULES
+         ============================================================ -->
+    <script src="js/uiController.js"></script>
+    <script src="js/cryptoEngine.js"></script>
+    <script src="js/steganographyEngine.js"></script>
+    <script src="js/imageHandler.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
